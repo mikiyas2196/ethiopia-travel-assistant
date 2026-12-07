@@ -34,6 +34,9 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // PDF Blob URL state (avoids cross-origin iframe / range-request failures on localhost)
+  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
+
   // Spreadsheet viewer state
   const [sheets, setSheets] = useState<SpreadsheetSheet[]>([]);
   const [activeSheetIndex, setActiveSheetIndex] = useState(0);
@@ -47,18 +50,46 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
       setSearchQuery('');
       setCurrentPage(1);
       setError(null);
+      setPdfBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       return;
     }
 
+    let isCancelled = false;
+    let createdObjectUrl: string | null = null;
     const fileType = document.file_type.toLowerCase();
 
-    if (fileType !== 'pdf') {
+    if (fileType === 'pdf') {
+      setLoading(true);
+      setError(null);
+      setPdfBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+
+      api.fetchDocumentPdfBlob(document.id)
+        .then((blob) => {
+          if (isCancelled) return;
+          createdObjectUrl = URL.createObjectURL(blob);
+          setPdfBlobUrl(createdObjectUrl);
+        })
+        .catch((err) => {
+          if (isCancelled) return;
+          setError(err.message || 'Failed to load PDF document.');
+        })
+        .finally(() => {
+          if (!isCancelled) setLoading(false);
+        });
+    } else {
       // Excel or CSV: fetch structured data for interactive table viewer
       setLoading(true);
       setError(null);
 
       api.viewSpreadsheetDocument(document.id)
         .then((res) => {
+          if (isCancelled) return;
           if (res.data?.sheets && res.data.sheets.length > 0) {
             setSheets(res.data.sheets);
             setActiveSheetIndex(0);
@@ -67,12 +98,20 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           }
         })
         .catch((err) => {
+          if (isCancelled) return;
           setError(err.message || 'Failed to load spreadsheet content.');
         })
         .finally(() => {
-          setLoading(false);
+          if (!isCancelled) setLoading(false);
         });
     }
+
+    return () => {
+      isCancelled = true;
+      if (createdObjectUrl) {
+        URL.revokeObjectURL(createdObjectUrl);
+      }
+    };
   }, [isOpen, document]);
 
   const activeSheet = sheets[activeSheetIndex] || null;
@@ -150,9 +189,9 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             </a>
 
             {/* Open in New Window (for PDF) */}
-            {isPdf && (
+            {isPdf && pdfBlobUrl && (
               <a
-                href={fileUrl}
+                href={pdfBlobUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#0d3d24] bg-white border border-[#e8ded1] hover:bg-[#f4efe6] transition shadow-sm"
@@ -191,13 +230,40 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
         <div className="flex-1 min-h-0 bg-white flex flex-col relative overflow-hidden">
           {/* PDF Viewer */}
           {isPdf ? (
-            <div className="w-full h-full bg-[#525659] relative">
-              <iframe
-                src={`${fileUrl}#toolbar=1&navpanes=1`}
-                className="w-full h-full border-0"
-                title={document.title}
-              />
-            </div>
+            loading ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8">
+                <RotateCw className="w-8 h-8 text-[#0d3d24] animate-spin mb-3" />
+                <p className="text-sm font-medium text-[#0d3d24]">
+                  Loading PDF document...
+                </p>
+                <p className="text-xs text-[#5e6660] mt-1">
+                  Preparing secure in-browser preview
+                </p>
+              </div>
+            ) : error ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <AlertCircle className="w-10 h-10 text-amber-500 mb-3" />
+                <h4 className="text-base font-bold text-[#0d3d24] mb-1">
+                  Unable to display PDF
+                </h4>
+                <p className="text-sm text-[#5e6660] max-w-md mb-4">{error}</p>
+                <a
+                  href={downloadUrl}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0d3d24] text-white text-xs font-semibold hover:bg-[#154d2e] transition"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Original File Instead
+                </a>
+              </div>
+            ) : pdfBlobUrl ? (
+              <div className="w-full h-full bg-[#525659] relative">
+                <iframe
+                  src={`${pdfBlobUrl}#toolbar=1&navpanes=1`}
+                  className="w-full h-full border-0"
+                  title={document.title}
+                />
+              </div>
+            ) : null
           ) : (
             /* Spreadsheet / Table Viewer */
             <div className="flex-1 flex flex-col min-h-0">

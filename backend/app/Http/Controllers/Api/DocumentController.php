@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class DocumentController extends Controller
 {
@@ -406,9 +407,23 @@ class DocumentController extends Controller
 
         // 1. Direct PDF rendering in browser
         if ($fileType === 'pdf') {
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
+
+            $originalName = str_replace(["\r", "\n", "\0"], '', $document->original_filename ?: ('document_' . $document->id . '.pdf'));
+            $asciiFallback = preg_replace('/[^\x20-\x7E]/', '_', $originalName);
+            $asciiFallback = str_replace(['"', '\\', '/', ';'], '_', $asciiFallback);
+
+            $disposition = HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                $originalName,
+                $asciiFallback
+            );
+
             return response()->file($absolutePath, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $document->original_filename . '"',
+                'Content-Disposition' => $disposition,
                 'Cache-Control' => 'private, max-age=3600',
             ]);
         }
@@ -416,7 +431,15 @@ class DocumentController extends Controller
         // 2. Excel and CSV spreadsheets:
         // If client requests raw file download/stream
         if ($request->query('raw') == '1' || $request->query('download') == '1') {
-            return response()->download($absolutePath, $document->original_filename);
+            while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
+        $originalName = str_replace(["\r", "\n", "\0"], '', $document->original_filename ?: ('document_' . $document->id . '.' . $document->file_type));
+        $asciiFallback = preg_replace('/[^\x20-\x7E]/', '_', $originalName);
+        $asciiFallback = str_replace(['"', '\\', '/', ';'], '_', $asciiFallback);
+
+        return response()->download($absolutePath, $asciiFallback);
         }
 
         // Otherwise return structured data for in-browser interactive spreadsheet viewer
@@ -478,7 +501,15 @@ class DocumentController extends Controller
             ], 404);
         }
 
-        return response()->download($absolutePath, $document->original_filename);
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
+        $originalName = str_replace(["\r", "\n", "\0"], '', $document->original_filename ?: ('document_' . $document->id . '.' . $document->file_type));
+        $asciiFallback = preg_replace('/[^\x20-\x7E]/', '_', $originalName);
+        $asciiFallback = str_replace(['"', '\\', '/', ';'], '_', $asciiFallback);
+
+        return response()->download($absolutePath, $asciiFallback);
     }
 
     /**

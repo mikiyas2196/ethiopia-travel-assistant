@@ -203,6 +203,27 @@ export const api = {
     return request(`/documents/${id}/view`);
   },
 
+  async fetchDocumentPdfBlob(id: number): Promise<Blob> {
+    const token = getAuthToken();
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}/documents/${id}/view`, {
+      method: 'GET',
+      headers,
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.message || `Failed to load PDF (status ${response.status})`);
+    }
+
+    const rawBlob = await response.blob();
+    return new Blob([rawBlob], { type: 'application/pdf' });
+  },
+
   // Knowledge Base Metadata APIs
   async getStatistics(): Promise<KnowledgeBaseStats> {
     const res = await request<{ success: boolean; statistics: KnowledgeBaseStats }>('/knowledge-base/statistics');
