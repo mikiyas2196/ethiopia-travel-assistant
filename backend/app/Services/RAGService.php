@@ -135,7 +135,12 @@ class RAGService
         // 8. Generate answer using Gemini with grounded context and conversation history
         $answer = $this->generateGroundedAnswer($question, $contextText, $sources, $chatHistory);
 
-        // 9. Save message to chat history
+        // 9. Suppress source citations when the knowledge base lacks sufficient information to answer
+        if ($this->isInsufficientInformationResponse($answer)) {
+            $sources = [];
+        }
+
+        // 10. Save message to chat history
         $this->logChatMessages($sessionId, $question, $answer, $sources);
 
         return [
@@ -435,6 +440,49 @@ PROMPT;
         }
 
         return implode('', $textParts);
+    }
+
+    /**
+     * Determine whether the generated response indicates the knowledge base lacked sufficient information.
+     */
+    protected function isInsufficientInformationResponse(string $answer): bool
+    {
+        $normalized = strtolower(trim($answer));
+
+        $strongNoInfoPhrases = [
+            "couldn't find sufficient information",
+            "could not find sufficient information",
+            "do not have sufficient information",
+            "don't have sufficient information",
+            "insufficient information about this topic",
+            "couldn't find any information",
+            "could not find any information",
+            "knowledge base is empty",
+        ];
+
+        foreach ($strongNoInfoPhrases as $phrase) {
+            if (str_contains($normalized, $phrase)) {
+                return true;
+            }
+        }
+
+        // Catch short refusal variants that do not provide a grounded answer
+        if (mb_strlen($normalized) < 350) {
+            $shortRefusalPhrases = [
+                "not contain enough information",
+                "not mentioned in the",
+                "no information about",
+                "not found in my current",
+            ];
+
+            foreach ($shortRefusalPhrases as $phrase) {
+                if (str_contains($normalized, $phrase)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

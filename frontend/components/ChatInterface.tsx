@@ -363,7 +363,11 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 )}
 
                 {/* Grounded Source Citations */}
-                {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+                {msg.role === 'assistant' &&
+                  msg.sources &&
+                  msg.sources.length > 0 &&
+                  !msg.content.toLowerCase().includes("couldn't find sufficient information") &&
+                  !msg.content.toLowerCase().includes('could not find sufficient information') && (
                   <div className="mt-4 pt-3 border-t border-[#e8ded1]/80 text-xs">
                     <div className="flex items-center gap-1.5 font-semibold text-[#0d3d24] mb-2">
                       <BookOpen className="w-3.5 h-3.5 text-[#d48b14]" />
