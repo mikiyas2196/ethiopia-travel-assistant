@@ -142,12 +142,12 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   const downloadUrl = api.getDocumentDownloadUrl(document.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className={`bg-white rounded-2xl shadow-2xl border border-[#e8ded1] flex flex-col transition-all duration-300 overflow-hidden ${
+        className={`bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-[#e8ded1] flex flex-col transition-all duration-300 overflow-hidden ${
           isFullscreen
             ? 'w-full h-full rounded-none'
-            : 'w-full max-w-6xl h-[90vh]'
+            : 'w-full max-w-6xl h-[94dvh] sm:h-[90dvh]'
         }`}
       >
         {/* Header Bar */}

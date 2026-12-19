@@ -291,7 +291,44 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="md:hidden divide-y divide-gray-100">
+            {stats.recent_documents.map((doc) => (
+              <div key={doc.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="font-medium text-sm text-[#1e2420] leading-snug break-words">
+                    {doc.title}
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${
+                      doc.processing_status === 'completed'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : doc.processing_status === 'failed'
+                        ? 'bg-red-50 text-red-700 border border-red-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}
+                  >
+                    {doc.processing_status}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#5e6660]">
+                  <span className="px-2 py-0.5 rounded-full bg-[#faf7f2] border border-[#e8ded1] text-[11px]">
+                    {doc.category}
+                  </span>
+                  <span className="uppercase font-semibold text-[#0d3d24] text-[11px]">
+                    {doc.file_type}
+                  </span>
+                  <span className="font-mono text-[11px]">{doc.chunk_count} chunks</span>
+                  <span className="text-[11px] ml-auto">
+                    {new Date(doc.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-[#faf7f2] text-[#5e6660] uppercase text-[10px] sm:text-xs">
                 <tr>

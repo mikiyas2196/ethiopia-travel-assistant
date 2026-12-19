@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="h-0.5 w-full bg-gradient-to-r from-[#d48b14] via-[#f3a628] to-[#165b36]" />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 sm:h-20 gap-2 sm:gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           
           {/* ================= LEFT: Brand Emblem & Title ================= */}
           <div
@@ -155,11 +155,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Primary Action: Upload Document */}
             <button
               onClick={() => onSelectTab('upload')}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-[#d48b14] to-[#f3a628] hover:from-[#c27c0f] hover:to-[#e09820] text-[#092617] shadow-sm hover:shadow-md transition-all whitespace-nowrap active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-[#d48b14] to-[#f3a628] hover:from-[#c27c0f] hover:to-[#e09820] text-[#092617] shadow-sm hover:shadow-md transition-all whitespace-nowrap active:scale-95"
               title={canAddDocs ? 'Upload and index tourism document' : 'Login to upload documents'}
             >
               <UploadCloud className="w-4 h-4 text-[#092617] shrink-0" />
-              <span>Upload Document</span>
+              <span className="sm:hidden">Upload</span>
+              <span className="hidden sm:inline">Upload Document</span>
             </button>
 
             {currentUser ? (
@@ -168,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsProfileOpen((prev) => !prev)}
-                  className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#061a10] hover:bg-[#103a22] border transition-all whitespace-nowrap active:scale-95 shadow-sm cursor-pointer ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-[#061a10] hover:bg-[#103a22] border transition-all whitespace-nowrap active:scale-95 shadow-sm cursor-pointer ${
                     isProfileOpen
                       ? 'border-[#d48b14] ring-2 ring-[#d48b14]/30 bg-[#103a22]'
                       : 'border-[#144b2d]'
@@ -180,13 +181,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {userInitial}
                   </div>
                   <span
-                    className="text-[#faf7f2] font-semibold text-xs sm:text-sm max-w-[120px] truncate"
+                    className="text-[#faf7f2] font-semibold text-xs sm:text-sm max-w-[72px] sm:max-w-[120px] truncate"
                     title={currentUser.name}
                   >
                     {currentUser.name}
                   </span>
                   {isAdmin && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#165b36] text-[#f3a628] border border-[#d48b14]/40 shrink-0">
+                    <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#165b36] text-[#f3a628] border border-[#d48b14]/40 shrink-0">
                       Admin
                     </span>
                   )}
@@ -199,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Profile & Logout Dropdown Menu */}
                 {isProfileOpen && (
-                  <div className="absolute right-0 mt-2 w-72 bg-[#092617] text-white rounded-2xl shadow-2xl border border-[#1d633b] py-2 z-50 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute right-0 mt-2 w-[calc(100vw-24px)] max-w-[18rem] sm:w-72 bg-[#092617] text-white rounded-2xl shadow-2xl border border-[#1d633b] py-2 z-50 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150">
                     {/* User Header Details */}
                     <div className="px-4 py-3 border-b border-[#144b2d] flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#d48b14] to-[#f3a628] text-[#092617] font-bold flex items-center justify-center text-sm shadow-md shrink-0">
@@ -295,10 +296,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               /* Guest Login Button */
               <button
                 onClick={onOpenLogin}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#103a22] hover:bg-[#165b36] text-[#faf7f2] border border-[#d48b14]/40 shadow-sm transition-all whitespace-nowrap active:scale-95"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#103a22] hover:bg-[#165b36] text-[#faf7f2] border border-[#d48b14]/40 shadow-sm transition-all whitespace-nowrap active:scale-95"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#f3a628] shrink-0" />
-                <span>Account Login</span>
+                <span className="sm:hidden">Login</span>
+                <span className="hidden sm:inline">Account Login</span>
               </button>
             )}
           </div>

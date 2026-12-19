@@ -255,16 +255,16 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-112px)] md:h-[calc(100vh-5rem)] max-w-5xl mx-auto px-4 py-3 sm:py-4 overflow-hidden">
+    <div className="flex flex-col h-[calc(100dvh-110px)] md:h-[calc(100dvh-84px)] max-w-5xl mx-auto px-2.5 sm:px-4 py-2 sm:py-4 overflow-hidden">
       {/* Chat Header / Welcome Banner */}
-      <div className="mb-4 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-[#e8ded1] flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-[#0d3d24] text-[#f3a628] flex items-center justify-center shrink-0 shadow">
-            <Compass className="w-7 h-7" />
+      <div className="mb-2.5 sm:mb-4 bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-[#e8ded1] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#0d3d24] text-[#f3a628] flex items-center justify-center shrink-0 shadow">
+            <Compass className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-[#0d3d24]">
+              <h1 className="text-base sm:text-xl font-bold text-[#0d3d24] truncate">
                 Discover Ethiopia
               </h1>
               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -272,7 +272,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 Memory Active
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#5e6660]">
+            <p className="text-xs sm:text-sm text-[#5e6660] line-clamp-1 sm:line-clamp-none">
               Ask me about historical sites, national parks, lakes, scenery, culture, and hotels.
             </p>
           </div>
@@ -341,7 +341,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             >
               {/* Message Bubble */}
               <div
-                className={`max-w-[88%] sm:max-w-[78%] rounded-2xl p-4 sm:p-5 shadow-sm text-sm sm:text-base leading-relaxed ${
+                className={`max-w-[92%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-5 shadow-sm text-sm sm:text-base leading-relaxed break-words ${
                   msg.role === 'user'
                     ? 'bg-[#0d3d24] text-white rounded-br-sm'
                     : 'bg-white text-[#1e2420] border border-[#e8ded1] rounded-bl-sm'
@@ -461,9 +461,9 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             value={inputQuestion}
             onChange={(e) => setInputQuestion(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask anything about Ethiopian destinations, national parks, Lalibela, hotels, culture..."
+            placeholder="Ask about Lalibela, national parks, hotels..."
             rows={2}
-            className="flex-1 resize-none bg-transparent outline-none px-2 py-1 text-sm sm:text-base text-[#1e2420] placeholder-[#5e6660]/60"
+            className="flex-1 resize-none bg-transparent outline-none px-2 py-1 text-base text-[#1e2420] placeholder-[#5e6660]/60"
             disabled={loading}
           />
 
@@ -478,7 +478,8 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         </form>
 
         <div className="flex items-center justify-between px-2 pt-1 text-[11px] text-[#5e6660]">
-          <span>Press Enter to send, Shift + Enter for new line</span>
+          <span className="hidden sm:inline">Press Enter to send, Shift + Enter for new line</span>
+          <span className="sm:hidden">Tap send to ask</span>
           <span className="text-[#0d3d24] font-medium">Grounded RAG Chatbot</span>
         </div>
       </div>

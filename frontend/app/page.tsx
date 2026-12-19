@@ -92,7 +92,7 @@ export default function Home() {
       />
 
       {/* Main Content Area (padded for fixed top navbar) */}
-      <main className="flex-1 pt-[112px] md:pt-20">
+      <main className="flex-1 pt-[110px] md:pt-[84px]">
         {currentTab === 'chat' && (
           <ChatInterface
             onNavigateToUpload={() => handleTabChange('upload')}
