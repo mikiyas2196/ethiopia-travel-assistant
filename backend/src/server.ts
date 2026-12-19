@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
+import { getSupabase } from './config/supabase';
 import apiRouter from './routes/api';
 import { runSeed } from './scripts/seed';
 
@@ -28,9 +29,21 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check
-app.get('/health', (_req: Request, res: Response) => {
-  res.json({ status: 'ok', runtime: 'node.js', database: 'supabase' });
+// Health check (performs a lightweight Supabase query to keep free-tier DB active)
+app.get('/health', async (_req: Request, res: Response) => {
+  try {
+    const { error } = await getSupabase().from('categories').select('id').limit(1);
+    if (error) {
+      return res.status(500).json({ status: 'error', runtime: 'node.js', database: error.message });
+    }
+    return res.json({ status: 'ok', runtime: 'node.js', database: 'supabase' });
+  } catch (err: unknown) {
+    return res.status(500).json({
+      status: 'error',
+      runtime: 'node.js',
+      database: err instanceof Error ? err.message : 'unavailable',
+    });
+  }
 });
 
 // Mount API routes
